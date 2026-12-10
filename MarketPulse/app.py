@@ -168,10 +168,13 @@ def sip_calculator():
 @app.route("/calculators/charges")
 @login_required
 def charges_calculator():
-    mode = request.args.get("mode", "RTGS").upper()
-    form = {"mode": mode if mode in ("RTGS", "NEFT") else "RTGS", "amount": request.args.get("amount", "")}
+    mode = request.args.get("mode", "RTGS").strip().upper()
+    valid_mode = mode in ("RTGS", "NEFT")
+    form = {"mode": mode if valid_mode else "RTGS", "amount": request.args.get("amount", "")}
     result, comparison, error = None, None, None
-    if form["amount"]:
+    if not valid_mode:
+        error = "Choose a transfer mode: RTGS or NEFT."
+    elif form["amount"]:
         amount = parse_number(form["amount"])
         try:
             result = transfer_charges(form["mode"], amount)
