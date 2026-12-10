@@ -27,6 +27,13 @@
                 <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
                     <i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard
                 </a>
+                <span class="nav-heading">Calculators</span>
+                <a href="{{ url_for('charges_calculator') }}" class="nav-item {% if request.endpoint == 'charges_calculator' %}active{% endif %}">
+                    <i class="bi bi-bank" aria-hidden="true"></i> RTGS / NEFT Charges
+                </a>
+                <a href="{{ url_for('sip_calculator') }}" class="nav-item {% if request.endpoint == 'sip_calculator' %}active{% endif %}">
+                    <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> SIP Calculator
+                </a>
             </nav>
             <div class="sidebar-footer">
                 <div class="user-chip">

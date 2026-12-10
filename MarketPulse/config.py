@@ -35,7 +35,16 @@ class Config:
 # ---------------------------------------------------------------------------
 
 RTGS_MINIMUM_AMOUNT = 200000  # Rs 2,00,000
+MAX_TRANSFER_AMOUNT = 100000000  # Rs 10 crore simulator cap per transfer
 GST_RATE = 0.18               # Illustrative 18% GST on simulated charges
+
+# SIP calculator input bounds
+SIP_MIN_MONTHLY = 100
+SIP_MAX_MONTHLY = 10000000    # Rs 1 crore per month
+SIP_MIN_RATE = 0.1
+SIP_MAX_RATE = 50.0           # % per year
+SIP_MIN_YEARS = 1
+SIP_MAX_YEARS = 50
 
 # Each slab: (upper_limit_inclusive, charge_in_rupees). None = no upper limit.
 RTGS_CHARGE_SLABS = [

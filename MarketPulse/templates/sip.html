@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}SIP Calculator{% endblock %}
+{% block page_title %}SIP Calculator{% endblock %}
+{% block content %}
+<div class="calc-layout">
+    <section class="panel">
+        <h2 class="panel-title">Your SIP</h2>
+        <p class="text-muted-soft small">Assumes a fixed annual return, compounded monthly, with investments at the start of each month.</p>
+        {% if error %}<div class="field-error mb-3" role="alert">{{ error }}</div>{% endif %}
+        <form method="get" action="{{ url_for('sip_calculator') }}" class="calc-form" novalidate>
+            <div>
+                <label for="monthly" class="form-label">Monthly investment (₹)</label>
+                <input type="text" inputmode="decimal" class="form-control mono" id="monthly" name="monthly" value="{{ form.monthly }}" required autocomplete="off">
+            </div>
+            <div>
+                <label for="rate" class="form-label">Expected return (% per year)</label>
+                <input type="text" inputmode="decimal" class="form-control mono" id="rate" name="rate" value="{{ form.rate }}" required autocomplete="off">
+            </div>
+            <div>
+                <label for="years" class="form-label">Duration (years)</label>
+                <input type="text" inputmode="numeric" class="form-control mono" id="years" name="years" value="{{ form.years }}" required autocomplete="off">
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Calculate</button>
+        </form>
+    </section>
+
+    <section class="panel" aria-live="polite">
+        {% if result %}
+        <h2 class="panel-title">Estimated value after {{ result.years }} year{{ 's' if result.years != 1 }}</h2>
+        <p class="hero-figure mono">{{ result.future_value|inr }}</p>
+        <dl class="breakdown compact">
+            <div><dt><span class="dot invested" aria-hidden="true"></span>Total invested</dt><dd class="mono">{{ result.invested|inr }}</dd></div>
+            <div><dt><span class="dot returns" aria-hidden="true"></span>Estimated returns</dt><dd class="mono">{{ result.returns|inr }}</dd></div>
+            <div><dt>Growth multiple</dt><dd class="mono">{{ result.wealth_ratio }}x</dd></div>
+        </dl>
+        <div class="chart-wrap">
+            <canvas id="sipChart" role="img" aria-label="Chart of invested amount versus estimated value by year"></canvas>
+        </div>
+        <details class="year-table">
+            <summary>Year-by-year breakdown</summary>
+            <div class="table-responsive">
+                <table class="table table-sm slab-table mb-0">
+                    <thead><tr><th scope="col">Year</th><th scope="col" class="text-end">Invested</th><th scope="col" class="text-end">Returns</th><th scope="col" class="text-end">Value</th></tr></thead>
+                    <tbody>
+                    {% for row in result.yearly %}
+                        <tr><td>{{ row.year }}</td><td class="mono text-end">{{ row.invested|inr }}</td><td class="mono text-end">{{ row.returns|inr }}</td><td class="mono text-end">{{ row.value|inr }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <p class="small text-muted-soft mb-0 mt-3">Estimate only. Market-linked returns are not guaranteed.</p>
+        {% else %}
+        <h2 class="panel-title">Projection</h2>
+        <p class="text-muted-soft mb-0">Enter your monthly amount, expected return and duration, then press Calculate.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const rows = {{ result.yearly | map(attribute='year') | list | tojson }};
+    const invested = {{ result.yearly | map(attribute='invested') | map('float') | list | tojson }};
+    const value = {{ result.yearly | map(attribute='value') | map('float') | list | tojson }};
+    const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    new Chart(document.getElementById('sipChart'), {
+        type: 'line',
+        data: {
+            labels: rows.map(y => 'Yr ' + y),
+            datasets: [
+                { label: 'Estimated value', data: value, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,.18)', fill: true, tension: .3, pointRadius: 0 },
+                { label: 'Invested', data: invested, borderColor: '#93a3c0', borderDash: [5, 4], fill: false, tension: 0, pointRadius: 0 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { labels: { color: '#e6ecf7', boxWidth: 12 } },
+                tooltip: { callbacks: { label: c => c.dataset.label + ': ' + inr.format(c.parsed.y) } }
+            },
+            scales: {
+                x: { ticks: { color: '#93a3c0', maxTicksLimit: 10 }, grid: { color: 'rgba(147,163,192,.1)' } },
+                y: { ticks: { color: '#93a3c0', callback: v => inr.format(v) }, grid: { color: 'rgba(147,163,192,.1)' } }
+            }
+        }
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

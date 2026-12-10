@@ -10,6 +10,7 @@ from functools import wraps
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_bcrypt import Bcrypt
 
+from calculators import format_inr, parse_number, sip_projection, slab_table, transfer_charges
 from config import Config
 from database import get_db, init_db
 
@@ -17,6 +18,7 @@ app = Flask(__name__)
 app.config.from_object(Config)
 bcrypt = Bcrypt(app)
 init_db(app)
+app.jinja_env.filters["inr"] = format_inr
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_]{3,30}$")
@@ -136,6 +138,58 @@ def logout():
 @login_required
 def dashboard():
     return render_template("dashboard.html")
+
+
+# ---------------------------------------------------------------------------
+# Calculators (GET forms so results can be bookmarked or shared)
+# ---------------------------------------------------------------------------
+
+@app.route("/calculators/sip")
+@login_required
+def sip_calculator():
+    form = {
+        "monthly": request.args.get("monthly", "5000"),
+        "rate": request.args.get("rate", "12"),
+        "years": request.args.get("years", "10"),
+    }
+    result, error = None, None
+    if "monthly" in request.args:
+        try:
+            result = sip_projection(
+                parse_number(form["monthly"]),
+                parse_number(form["rate"]),
+                parse_number(form["years"]),
+            )
+        except ValueError as exc:
+            error = str(exc)
+    return render_template("sip.html", form=form, result=result, error=error), (400 if error else 200)
+
+
+@app.route("/calculators/charges")
+@login_required
+def charges_calculator():
+    mode = request.args.get("mode", "RTGS").upper()
+    form = {"mode": mode if mode in ("RTGS", "NEFT") else "RTGS", "amount": request.args.get("amount", "")}
+    result, comparison, error = None, None, None
+    if form["amount"]:
+        amount = parse_number(form["amount"])
+        try:
+            result = transfer_charges(form["mode"], amount)
+            other = "NEFT" if form["mode"] == "RTGS" else "RTGS"
+            try:
+                comparison = transfer_charges(other, amount)
+            except ValueError:
+                comparison = None
+        except ValueError as exc:
+            error = str(exc)
+    return render_template(
+        "charges.html",
+        form=form,
+        result=result,
+        comparison=comparison,
+        error=error,
+        slabs={"RTGS": slab_table("RTGS"), "NEFT": slab_table("NEFT")},
+    ), (400 if error else 200)
 
 
 @app.errorhandler(404)
