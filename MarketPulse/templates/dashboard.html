@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<section class="panel">
+    <h2 class="panel-title">Hello, {{ session.get('username') }}</h2>
+    <p class="mb-0 text-muted-soft">
+        Authentication is working. Summary cards, recent transactions and status badges
+        will appear here in Stage 6.
+    </p>
+</section>
+{% endblock %}
