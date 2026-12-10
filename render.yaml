@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: marketpulse
+    runtime: python
+    plan: free
+    rootDir: MarketPulse
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+    # The free plan's filesystem is reset on every deploy/restart, so SQLite data
+    # (user accounts) is wiped. To keep data, switch to a paid plan and uncomment:
+    # disk:
+    #   name: marketpulse-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # and add an env var: DATABASE_PATH=/var/data/marketpulse.db

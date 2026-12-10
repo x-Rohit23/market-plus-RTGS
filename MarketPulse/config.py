@@ -9,19 +9,28 @@ import secrets
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
+# Render sets RENDER=true on its servers; treat that (or APP_ENV=production) as production.
+IS_PRODUCTION = os.environ.get("RENDER") == "true" or os.environ.get("APP_ENV") == "production"
+
 
 class Config:
-    # Secret key signs the session cookie. Set SECRET_KEY in your environment
-    # for a stable key; otherwise a random one is generated on each start
-    # (which simply logs everyone out when the server restarts).
-    SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+    # Secret key signs the session cookie. In production it must come from the
+    # environment: a random per-process key would break logins across gunicorn
+    # workers and log everyone out on every deploy.
+    SECRET_KEY = os.environ.get("SECRET_KEY")
+    if not SECRET_KEY:
+        if IS_PRODUCTION:
+            raise RuntimeError("SECRET_KEY environment variable must be set in production.")
+        SECRET_KEY = secrets.token_hex(32)
 
-    # SQLite database file location: MarketPulse/instance/marketpulse.db
-    DATABASE = os.path.join(BASE_DIR, "instance", "marketpulse.db")
+    # SQLite database file. Override with DATABASE_PATH (e.g. a Render persistent
+    # disk such as /var/data/marketpulse.db) so data survives redeploys.
+    DATABASE = os.environ.get("DATABASE_PATH") or os.path.join(BASE_DIR, "instance", "marketpulse.db")
 
     # Session cookie safety settings
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = IS_PRODUCTION  # Render serves over HTTPS
 
     # When the app runs inside an embedded preview (an iframe on another site),
     # browsers only send the cookie if SameSite=None and Secure are set.

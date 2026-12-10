@@ -3,19 +3,34 @@ app.py - Main Flask application for MarketPulse Analytics.
 
 EDUCATIONAL SIMULATOR ONLY: no real money moves and no bank systems are contacted.
 """
+import os
 import re
 import sqlite3
 from functools import wraps
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from flask_bcrypt import Bcrypt
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from calculators import format_inr, parse_number, sip_projection, slab_table, transfer_charges
-from config import Config
+from config import IS_PRODUCTION, Config
 from database import get_db, init_db
 
 app = Flask(__name__)
 app.config.from_object(Config)
+if IS_PRODUCTION:
+    # Render terminates HTTPS at its proxy; trust its X-Forwarded-* headers.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+
+@app.after_request
+def set_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if IS_PRODUCTION:
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Strict-Transport-Security", "max-age=63072000")
+    return response
 bcrypt = Bcrypt(app)
 init_db(app)
 app.jinja_env.filters["inr"] = format_inr
@@ -201,4 +216,9 @@ def not_found(error):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Local development only. In production Render runs: gunicorn app:app
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=os.environ.get("FLASK_DEBUG", "1") == "1" and not IS_PRODUCTION,
+    )
