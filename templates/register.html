@@ -1,0 +1,23 @@
+﻿<html><head><title>Register</title></head><body style="background:#0b1120;color:white;font-family:Arial;padding:100px"><h1>MarketPulse</h1><h2>Create Account</h2><form method="POST" autocomplete="off"><label>Email</label><br><input type="email" name="email" value="" placeholder="Enter your email" autocomplete="off" required><br><br><label>Password</label><br><input type="password" name="password" value="" placeholder="Create a password" autocomplete="off" required><br><br><label>Username</label><br><input type="text" name="username" value="" placeholder="Choose a username" autocomplete="off" minlength="2" maxlength="50" required><br><br><button type="submit">Register</button></form><p>Already registered? <a style="color:skyblue" href="{{ url_for('login') }}">Login</a></p>{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<p style="color:{% if category == 'success' %}#20b486{% else %}#ef6b6b{% endif %};text-align:center">{{ message }}</p>{% endfor %}{% endif %}{% endwith %}</body></html><style>
+body{margin:0!important;padding:0!important;min-height:100vh;display:grid!important;place-items:center!important;background:radial-gradient(circle at 20% 10%,#eceaff,transparent 35%),#f4f7fb!important;font-family:'DM Sans',Arial,sans-serif!important;color:#172033!important}body>h1,body>h2,body>form,body>p{width:min(390px,calc(100vw - 40px));box-sizing:border-box}body>h1{margin:0 0 -1px;padding:32px 32px 0;background:#fff;border-radius:18px 18px 0 0;color:#635bff;text-align:center}body>h2{margin:0;padding:8px 32px 18px;background:#fff;font-size:24px;text-align:center}body>form{margin:0;padding:0 32px 20px;background:#fff;display:block!important;border-radius:0}body>p{margin:0!important;padding:0 32px 32px!important;background:#fff;border-radius:0 0 18px 18px;text-align:center!important}body form input{width:100%!important;padding:13px!important;margin:6px 0 12px!important;border:1px solid #e8edf5!important;border-radius:10px!important;background:#f4f7fb!important;color:#172033!important}body form button{width:100%!important;padding:13px!important;border:0!important;border-radius:10px!important;background:#635bff!important;font-weight:700!important}</style><script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.querySelector('form');
+  if (form) form.setAttribute('autocomplete', 'off');
+  const fields = {
+    email: 'Enter your email',
+    password: 'Create a password',
+    username: 'Choose a username'
+  };
+  Object.entries(fields).forEach(function ([name, placeholder]) {
+    const input = document.querySelector('input[name="' + name + '"]');
+    if (input) {
+      input.value = '';
+      input.setAttribute('autocomplete', 'off');
+      input.setAttribute('placeholder', placeholder);
+    }
+  });
+});
+window.addEventListener('pageshow', function () {
+  document.querySelectorAll('form input').forEach(function (input) { input.value = ''; });
+});
+</script>

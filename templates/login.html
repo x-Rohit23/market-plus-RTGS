@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>MarketPulse Login</title>
+    <style>
+        body {
+            background: #0b1120;
+            color: white;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0 20px;
+        }
+        .card {
+            background: #172338;
+            padding: 38px;
+            width: min(390px, calc(100vw - 40px));
+            border-radius: 12px;
+            box-shadow: 0 12px 35px rgba(31, 45, 73, .12);
+        }
+        .card h1 {
+            color: #635bff;
+        }
+        .card input {
+            border: 1px solid #e8edf5;
+            border-radius: 10px;
+            background: #f4f7fb;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        .card button {
+            border-radius: 10px;
+            background: #635bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+        a {
+            color: #60a5fa;
+        }
+        .flash {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .flash.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .flash.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        @media (max-width: 500px) {
+            body {
+                padding: 20px;
+            }
+            .card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>MarketPulse</h1>
+        <p>Financial Analytics Platform</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="flash {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="POST" autocomplete="off">
+            <label>Email Address</label>
+            <input type="email" name="email" value="" placeholder="Enter your email" autocomplete="off" required>
+            <label>Password</label>
+            <input type="password" name="password" value="" placeholder="Enter your password" autocomplete="off" required>
+            <button type="submit">Login</button>
+        </form>
+        <p>Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+    </div>
+    <script>
+(function () {
+  function clearCredentials() {
+    document.querySelectorAll('input[name="email"], input[name="password"]').forEach(function (input) {
+      input.value = '';
+      input.setAttribute('autocomplete', 'off');
+    });
+  }
+  document.addEventListener('DOMContentLoaded', clearCredentials);
+  window.addEventListener('pageshow', clearCredentials);
+})();
+</script>
+</body>
+</html>

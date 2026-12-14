@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · MarketPlus{% endblock %}
+{% block content %}
+<section class="page dashboard-page">
+  <div class="page-heading">
+    <div><p class="eyebrow">Financial workspace</p><h1>Welcome back, {{ session.username }}</h1><p>Track calculations and plan your next move.</p></div>
+  </div>
+
+  <div class="calculator-grid">
+    <a class="calculator-card rtgs" href="{{ url_for('rtgs_calculator') }}"><div class="card-icon">↗</div><div><span>Bank transfer</span><h2>RTGS Calculator</h2><p>Instant transfers of ₹2 lakh and above.</p></div><b>Calculate →</b></a>
+    <a class="calculator-card neft" href="{{ url_for('neft_calculator') }}"><div class="card-icon">⇄</div><div><span>Secure transfer</span><h2>NEFT Calculator</h2><p>Estimate fees for every transfer value.</p></div><b>Calculate →</b></a>
+    <a class="calculator-card sip" href="{{ url_for('sip_calculator') }}"><div class="card-icon">◫</div><div><span>Wealth planning</span><h2>SIP Calculator</h2><p>Project your long-term investment growth.</p></div><b>Calculate →</b></a>
+    <a class="calculator-card tax" href="{{ url_for('capital_gains_calculator') }}"><div class="card-icon">◈</div><div><span>Tax planning</span><h2>STCG / LTCG Calculator</h2><p>Estimate equity gains tax and exemptions.</p></div><b>Calculate →</b></a>
+  </div>
+
+  <div class="metrics-grid">
+    <article class="metric-card"><span>Total calculations</span><strong>{{ stats.total }}</strong><small>Saved activities</small></article>
+    <article class="metric-card"><span>Combined value</span><strong>₹{{ '{:,.0f}'.format(stats.value or 0) }}</strong><small>Across your calculations</small></article>
+    <article class="metric-card"><span>Calculator types</span><strong>{{ breakdown|length }}</strong><small>Tools used</small></article>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Overview</p><h2>Calculator usage</h2></div></div><canvas id="usageChart"></canvas></section>
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Latest activity</p><h2>Recent calculations</h2></div><a href="{{ url_for('history') }}">View all</a></div>
+      <div class="activity-list">
+        {% for item in recent %}<div class="activity-item"><div class="activity-icon {{ item.calculator_type|lower }}">{{ item.calculator_type[0] }}</div><div><strong>{{ item.calculator_type }} calculation</strong><small>{{ item.created_at }}</small></div><b>₹{{ '{:,.2f}'.format(item.total) }}</b></div>{% else %}<div class="empty-state"><span>◷</span><p>No calculations yet</p><small>Use a calculator to build your history.</small></div>{% endfor %}
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+window.marketPlusChart={labels:[{% for item in breakdown %}'{{ item.calculator_type }}'{% if not loop.last %},{% endif %}{% endfor %}],values:[{% for item in breakdown %}{{ item.count }}{% if not loop.last %},{% endif %}{% endfor %}]};
+</script>
+{% endblock %}

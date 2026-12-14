@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MarketPlus{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% if session.get('user_id') %}
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">M+</span><span>MarketPlus</span></a>
+        <nav class="nav-menu">
+            <a href="{{ url_for('dashboard') }}" class="nav-link"><span>▦</span> Dashboard</a>
+            <a href="{{ url_for('rtgs_calculator') }}" class="nav-link"><span>↗</span> RTGS</a>
+            <a href="{{ url_for('neft_calculator') }}" class="nav-link"><span>⇄</span> NEFT</a>
+            <a href="{{ url_for('sip_calculator') }}" class="nav-link"><span>◫</span> SIP</a>
+            <a href="{{ url_for('capital_gains_calculator') }}" class="nav-link"><span>◈</span> STCG / LTCG</a>
+            <a href="{{ url_for('history') }}" class="nav-link"><span>◷</span> History</a>
+            <a href="{{ url_for('analytics') }}" class="nav-link"><span>⌁</span> Analytics</a>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar">{{ session.get('username','U')[0]|upper }}</div>
+            <div><strong>{{ session.get('username','User') }}</strong><small>Investor</small></div>
+            <a href="{{ url_for('logout') }}" title="Logout">⏻</a>
+        </div>
+    </aside>
+    {% endif %}
+    <main class="{% if session.get('user_id') %}app-main{% else %}auth-main{% endif %}">
+        {% if session.get('user_id') %}
+        <header class="topbar">
+            <button class="icon-button menu-button" id="menuButton" aria-label="Menu">☰</button>
+            <div class="topbar-actions">
+                <button class="icon-button" id="themeToggle" aria-label="Toggle theme">◐</button>
+            </div>
+        </header>
+        {% endif %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

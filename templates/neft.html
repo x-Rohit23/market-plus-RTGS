@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}NEFT Calculator · MarketPlus{% endblock %}
+{% block content %}
+<section class="page calculator-page">
+  <div class="page-heading"><div><p class="eyebrow">Secure transfer</p><h1>NEFT Calculator</h1><p>Estimate the fee and total amount for an NEFT transfer.</p></div></div>
+  <div class="calculator-layout">
+    <form class="panel calculator-form" method="post">
+      <label for="amount">Transaction amount</label>
+      <div class="currency-input"><span>₹</span><input id="amount" name="amount" type="number" min="0.01" step="any" value="{{ request.form.amount or '' }}" placeholder="Enter any NEFT amount" required></div>
+      <button class="primary-button" type="submit">Calculate NEFT</button>
+      <div class="info-note">NEFT fee slabs vary by amount and are applied as an estimate.</div>
+    </form>
+    <section class="panel result-panel"><p class="eyebrow">Calculation summary</p>{% if result %}<div class="result-hero"><span>Total payable</span><strong>₹{{ '{:,.2f}'.format(result.total) }}</strong></div><div class="result-rows"><div><span>Transfer amount</span><b>₹{{ '{:,.2f}'.format(result.amount) }}</b></div><div><span>NEFT charge</span><b>₹{{ '{:,.2f}'.format(result.charge) }}</b></div></div>{% else %}<div class="result-placeholder"><span>₹</span><p>Enter an amount to see your estimate</p></div>{% endif %}</section>
+    <div class="charge-strip"><div><span>Current configured charges</span><strong>₹2.50–₹25</strong></div><div><span>Up to ₹10K</span><b>₹2.50</b></div><div><span>₹10K–₹1L</span><b>₹5</b></div><div><span>Above ₹1L–₹2L</span><b>₹15</b></div><div><span>Above ₹2L</span><b>₹25</b></div></div>
+  </div>
+</section>
+{% endblock %}

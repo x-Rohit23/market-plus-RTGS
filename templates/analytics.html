@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Analytics · MarketPlus{% endblock %}
+{% block content %}
+<section class="page">
+  <div class="page-heading"><div><p class="eyebrow">Financial insights</p><h1>Analytics</h1><p>Results generated from your saved calculations.</p></div></div>
+  <div class="metrics-grid">
+    <article class="metric-card"><span>Active days</span><strong>{{ daily|length }}</strong><small>With saved activity</small></article>
+    <article class="metric-card"><span>Calculator types</span><strong>{{ types|length }}</strong><small>Used by you</small></article>
+    <article class="metric-card"><span>Total records</span><strong>{{ daily|sum(attribute='total') }}</strong><small>Calculations saved</small></article>
+  </div>
+  <div class="dashboard-grid">
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">By tool</p><h2>Calculator distribution</h2></div></div><canvas id="analyticsChart"></canvas></section>
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">Daily totals</p><h2>Calculation activity</h2></div></div>
+      <div class="activity-list">
+      {% for item in daily %}<div class="activity-item"><div class="activity-icon">{{ item.total }}</div><div><strong>{{ item.day }}</strong><small>{{ item.total }} calculations</small></div><b>₹{{ '{:,.2f}'.format(item.amount) }}</b></div>{% else %}<div class="empty-state"><span>⌁</span><p>No analytics yet</p><small>Complete a calculator to generate data.</small></div>{% endfor %}
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.marketPlusAnalytics={labels:[{% for item in types %}'{{ item.calculator_type }}'{% if not loop.last %},{% endif %}{% endfor %}],values:[{% for item in types %}{{ item.count }}{% if not loop.last %},{% endif %}{% endfor %}]};</script>{% endblock %}

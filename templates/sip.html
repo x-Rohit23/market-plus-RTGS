@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}SIP Calculator · MarketPlus{% endblock %}
+{% block content %}
+<section class="page calculator-page">
+  <div class="page-heading"><div><p class="eyebrow">Wealth planning</p><h1>SIP Calculator</h1><p>Estimate the future value of your monthly investments.</p></div></div>
+  <div class="calculator-layout">
+    <form class="panel calculator-form" method="post">
+      <label for="monthly">Monthly investment</label><div class="currency-input"><span>₹</span><input id="monthly" name="monthly" type="number" min="0.01" step="any" value="{{ request.form.monthly or '' }}" placeholder="Enter any monthly investment" required></div>
+      <label for="annual_rate">Expected annual return</label><div class="suffix-input"><input id="annual_rate" name="annual_rate" type="number" min="0" max="100" step="0.1" value="{{ request.form.annual_rate or '12' }}" required><span>%</span></div>
+      <label for="years">Investment period</label><div class="suffix-input"><input id="years" name="years" type="number" min="1" max="50" value="{{ request.form.years or '10' }}" required><span>years</span></div>
+      <button class="primary-button" type="submit">Calculate SIP</button>
+    </form>
+    <section class="panel result-panel"><p class="eyebrow">Projected growth</p>{% if result %}<div class="sip-total"><span>Estimated value</span><strong>₹{{ '{:,.0f}'.format(result.future_value) }}</strong></div><div class="sip-chart"><div class="sip-bar invested" style="flex:{{ result.invested / result.future_value }}"></div><div class="sip-bar profit" style="flex:{{ result.profit / result.future_value }}"></div></div><div class="sip-legend"><span><i class="invested-dot"></i>Invested <b>₹{{ '{:,.0f}'.format(result.invested) }}</b></span><span><i class="profit-dot"></i>Estimated profit <b>₹{{ '{:,.0f}'.format(result.profit) }}</b></span></div>{% else %}<div class="result-placeholder"><span>↗</span><p>Enter your SIP details to project growth</p></div>{% endif %}</section>
+  </div>
+</section>
+{% endblock %}

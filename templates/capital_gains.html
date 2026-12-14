@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Capital Gains Calculator · MarketPlus{% endblock %}
+{% block content %}
+<section class="page calculator-page">
+  <div class="page-heading">
+    <div><p class="eyebrow">Tax planning</p><h1>STCG / LTCG Calculator</h1><p>Estimate tax on listed equity and eligible equity fund gains.</p></div>
+  </div>
+
+  <div class="tax-rate-strip">
+    <div><span>STCG (≤ 12 months)</span><strong>20%</strong><small>Listed equity · plus applicable cess</small></div>
+    <div><span>LTCG (&gt; 12 months)</span><strong>12.5%</strong><small>Above ₹1.25 lakh annual exemption</small></div>
+  </div>
+
+  <div class="calculator-layout capital-layout">
+    <form class="panel calculator-form" method="post">
+      <label for="purchase">Purchase / investment value</label>
+      <div class="currency-input"><span>₹</span><input id="purchase" name="purchase" type="number" min="0.01" step="any" value="{{ request.form.purchase or '' }}" placeholder="Enter purchase value" required></div>
+
+      <label for="sale">Sale value</label>
+      <div class="currency-input"><span>₹</span><input id="sale" name="sale" type="number" min="0" step="any" value="{{ request.form.sale or '' }}" placeholder="Enter sale value" required></div>
+
+      <label for="expenses">Transaction costs / expenses</label>
+      <div class="currency-input"><span>₹</span><input id="expenses" name="expenses" type="number" min="0" step="any" value="{{ request.form.expenses or '0' }}" placeholder="Brokerage, fees, etc." required></div>
+
+      <label for="holding_months">Holding period</label>
+      <div class="suffix-input"><input id="holding_months" name="holding_months" type="number" min="0" max="1000" step="1" value="{{ request.form.holding_months or '12' }}" required><span>months</span></div>
+
+      <button class="primary-button" type="submit">Calculate capital gains</button>
+      <div class="info-note">Estimate for Indian listed equity. Rates are indicative and exclude surcharge; assess other assets and filing rules with a tax professional.</div>
+    </form>
+
+    <section class="panel result-panel">
+      <p class="eyebrow">Tax summary</p>
+      {% if result %}
+      <div class="result-hero"><span>{{ result.gain_type }} · Estimated total tax</span><strong>₹{{ '{:,.2f}'.format(result.total_tax) }}</strong></div>
+      <div class="gain-badge">{{ result.gain_type }} · {{ result.tax_rate }}% tax rate</div>
+      <div class="result-rows">
+        <div><span>Capital gain</span><b>₹{{ '{:,.2f}'.format(result.gain) }}</b></div>
+        {% if result.loss %}<div><span>Capital loss</span><b>₹{{ '{:,.2f}'.format(result.loss) }}</b></div>{% endif %}
+        <div><span>LTCG annual exemption</span><b>₹{{ '{:,.2f}'.format(result.exemption) }}</b></div>
+        <div><span>Taxable gain</span><b>₹{{ '{:,.2f}'.format(result.taxable_gain) }}</b></div>
+        <div><span>Base tax</span><b>₹{{ '{:,.2f}'.format(result.base_tax) }}</b></div>
+        <div><span>Health & education cess (4%)</span><b>₹{{ '{:,.2f}'.format(result.cess) }}</b></div>
+        <div><span>Net gain after estimated tax</span><b>₹{{ '{:,.2f}'.format(result.net_gain) }}</b></div>
+      </div>
+      {% else %}
+      <div class="result-placeholder"><span>₹</span><p>Enter purchase and sale details to estimate your tax</p></div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

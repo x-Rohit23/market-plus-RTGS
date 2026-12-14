@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analytics | MarketPulse{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-2">Transaction Analytics</h2>
+<p class="text-muted mb-4">Daily RTGS and NEFT transaction analysis</p>
+
+<div class="card shadow-sm p-4">
+    <h5 class="mb-3">Daily Transaction Summary</h5>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Total Transactions</th>
+                    <th>Total Amount (₹)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in daily %}
+                <tr>
+                    <td>{{ item.day }}</td>
+                    <td>{{ item.total }}</td>
+                    <td>{{ "%.2f"|format(item.amount or 0) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-center text-muted">
+                        No transaction data available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

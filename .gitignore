@@ -1,0 +1,23 @@
+# Python environments and caches
+venv/
+.env
+.venv/
+__pycache__/
+*.py[cod]
+
+# SQLite databases and local instance data
+instance/*.db
+*.sqlite
+*.sqlite3
+
+# IDE and editor settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Ignore SQLite database files anywhere
+*.db
+*.sqlite
+*.sqlite3

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Calculation History · MarketPlus{% endblock %}
+{% block content %}
+<section class="page"><div class="page-heading"><div><p class="eyebrow">Saved activities</p><h1>Calculation History</h1><p>Review and manage your previous calculations.</p></div></div>
+<section class="panel history-panel"><div class="history-table-wrap"><table><thead><tr><th>Calculator</th><th>Amount / Invested</th><th>Charge / Profit</th><th>Total / Value</th><th>Date</th><th></th></tr></thead><tbody>{% for item in records %}<tr><td><span class="type-badge {{ item.calculator_type|lower }}">{{ item.calculator_type }}</span></td><td>₹{{ '{:,.2f}'.format(item.amount) }}</td><td>₹{{ '{:,.2f}'.format(item.charge) }}</td><td><strong>₹{{ '{:,.2f}'.format(item.total) }}</strong></td><td>{{ item.created_at }}</td><td><form method="post" action="{{ url_for('delete_history', record_id=item.id) }}"><button class="delete-button" aria-label="Delete">×</button></form></td></tr>{% else %}<tr><td colspan="6"><div class="empty-state"><span>◷</span><p>No saved calculations</p></div></td></tr>{% endfor %}</tbody></table></div></section>
+</section>
+{% endblock %}

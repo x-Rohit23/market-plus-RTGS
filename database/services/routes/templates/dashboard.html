@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MarketPulse{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold">Dashboard</h2>
+        <p class="text-muted">RTGS & NEFT Transaction Overview</p>
+    </div>
+    <span class="badge bg-success">System Active</span>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <p class="text-muted mb-1">Total Transactions</p>
+            <h3>{{ total_transactions | default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <p class="text-muted mb-1">Total Amount</p>
+            <h3>₹{{ total_amount | default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <p class="text-muted mb-1">Successful</p>
+            <h3>{{ successful_transactions | default(0) }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3">
+            <p class="text-muted mb-1">Failed</p>
+            <h3>{{ failed_transactions | default(0) }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="card shadow-sm p-4">
+    <h5 class="mb-3">Quick Actions</h5>
+
+    <a href="{{ url_for('transactions') }}" class="btn btn-primary me-2">
+        View Transactions
+    </a>
+
+    <a href="{{ url_for('analytics') }}" class="btn btn-outline-primary me-2">
+        View Analytics
+    </a>
+
+    <a href="{{ url_for('anomalies') }}" class="btn btn-outline-danger">
+        View Anomalies
+    </a>
+</div>
+
+{% endblock %}
