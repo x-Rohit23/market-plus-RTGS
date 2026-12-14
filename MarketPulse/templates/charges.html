@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}RTGS / NEFT Charges{% endblock %}
+{% block page_title %}RTGS / NEFT Charge Calculator{% endblock %}
+{% block content %}
+<div class="calc-layout">
+    <section class="panel">
+        <h2 class="panel-title">Transfer details</h2>
+        <p class="text-muted-soft small">Charges use illustrative slabs, not real bank tariffs.</p>
+        <form method="get" action="{{ url_for('charges_calculator') }}" class="calc-form" novalidate>
+            <fieldset>
+                <legend class="form-label">Transfer mode</legend>
+                <div class="segmented" role="radiogroup">
+                    {% for m in ["RTGS", "NEFT"] %}
+                    <input type="radio" class="btn-check" name="mode" id="mode-{{ m }}" value="{{ m }}" {% if form.mode == m %}checked{% endif %}>
+                    <label for="mode-{{ m }}">{{ m }}</label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <div>
+                <label for="amount" class="form-label">Amount (₹)</label>
+                <input type="text" inputmode="decimal" class="form-control mono" id="amount" name="amount"
+                       value="{{ form.amount }}" placeholder="e.g. 250000" autocomplete="off" required
+                       aria-describedby="amount-help{% if error %} amount-error{% endif %}" {% if error %}aria-invalid="true"{% endif %}>
+                <div id="amount-help" class="form-text text-muted-soft">RTGS minimum is ₹2,00,000. Commas are allowed.</div>
+                {% if error %}<div id="amount-error" class="field-error" role="alert">{{ error }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Calculate charges</button>
+        </form>
+    </section>
+
+    <section class="panel" aria-live="polite">
+        {% if result %}
+        <h2 class="panel-title">{{ result.mode }} breakdown</h2>
+        <dl class="breakdown">
+            <div><dt>Transfer amount</dt><dd class="mono">{{ result.amount|inr }}</dd></div>
+            <div><dt>{{ result.mode }} charge</dt><dd class="mono">{{ result.charge|inr }}</dd></div>
+            <div><dt>GST @ {{ result.gst_percent }}%</dt><dd class="mono">{{ result.gst|inr }}</dd></div>
+            <div><dt>Total fee</dt><dd class="mono">{{ result.total_fee|inr }}</dd></div>
+            <div class="total"><dt>Total debit from account</dt><dd class="mono">{{ result.total_debit|inr }}</dd></div>
+        </dl>
+        {% if comparison %}
+        {% set diff = comparison.total_fee - result.total_fee %}
+        <p class="compare-note">
+            Via <strong>{{ comparison.mode }}</strong> the total fee would be <span class="mono">{{ comparison.total_fee|inr }}</span>
+            {% if diff > 0 %}(<span class="mono">{{ diff|inr }}</span> more).
+            {% elif diff < 0 %}(<span class="mono">{{ (-diff)|inr }}</span> less).
+            {% else %}(the same).{% endif %}
+        </p>
+        {% endif %}
+        {% else %}
+        <h2 class="panel-title">Charge slabs</h2>
+        <p class="text-muted-soft small">Enter an amount to see the full breakdown.</p>
+        {% endif %}
+
+        <div class="slab-grid">
+            {% for mode, rows in slabs.items() %}
+            <div>
+                <h3 class="slab-title">{{ mode }}</h3>
+                <table class="table table-sm slab-table">
+                    <thead><tr><th scope="col">Amount range</th><th scope="col" class="text-end">Charge</th></tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr><td class="mono">{{ row.range }}</td><td class="mono text-end">{{ row.charge|inr }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="small text-muted-soft mb-0">GST is added on the charge, not on the transfer amount.</p>
+    </section>
+</div>
+{% endblock %}

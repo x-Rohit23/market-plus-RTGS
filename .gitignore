@@ -1,23 +1,37 @@
 # Python environments and caches
 venv/
-.env
 .venv/
 __pycache__/
 *.py[cod]
 
+# Environment and local secrets
+.env
+.env*
+
 # SQLite databases and local instance data
-instance/*.db
+*.db
 *.sqlite
 *.sqlite3
+instance/*.db
+
+# Node and frontend build artifacts
+/node_modules
+/.next/
+/out/
+/build
+.vercel
+
+# Debug and package manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
 # IDE and editor settings
 .vscode/
 
-# Operating system files
+# OS and TypeScript artifacts
 .DS_Store
 Thumbs.db
-
-# Ignore SQLite database files anywhere
-*.db
-*.sqlite
-*.sqlite3
+*.tsbuildinfo
+next-env.d.ts

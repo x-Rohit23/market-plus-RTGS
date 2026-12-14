@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<div class="auth-grid">
+    <section class="auth-intro">
+        <span class="brand-mark lg" aria-hidden="true"><i class="bi bi-activity"></i></span>
+        <h1>MarketPulse Analytics</h1>
+        <p>Simulate RTGS and NEFT transfers, compute illustrative charges with GST, and explore your transaction analytics.</p>
+        <ul class="auth-points">
+            <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Configurable charge slabs</li>
+            <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Searchable transaction history</li>
+            <li><i class="bi bi-check2-circle" aria-hidden="true"></i> Charts and PDF demo receipts</li>
+        </ul>
+        <p class="disclaimer">Educational simulator. No real bank transfers are made.</p>
+    </section>
+
+    <section class="auth-card">
+        <h2>Sign in</h2>
+        <p class="text-muted-soft">Access your simulator dashboard.</p>
+        {% include "_flash.html" %}
+        <form method="POST" action="{{ url_for('login') }}" novalidate class="needs-validation">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" name="email" value="{{ email }}" required autocomplete="email">
+                <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                <div class="invalid-feedback">Password is required.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </form>
+        <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+{% endblock %}

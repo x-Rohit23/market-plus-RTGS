@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block auth_content %}
+<div class="auth-grid">
+    <section class="auth-intro">
+        <span class="brand-mark lg" aria-hidden="true"><i class="bi bi-activity"></i></span>
+        <h1>Create your account</h1>
+        <p>Your simulated transactions are private to your account and stored in a local SQLite database.</p>
+        <p class="disclaimer">Educational simulator. No real bank transfers are made.</p>
+    </section>
+
+    <section class="auth-card">
+        <h2>Register</h2>
+        <p class="text-muted-soft">It only takes a minute.</p>
+        {% include "_flash.html" %}
+        <form method="POST" action="{{ url_for('register') }}" novalidate class="needs-validation">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" value="{{ form.username }}"
+                       required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" autocomplete="username">
+                <div class="invalid-feedback">3-30 characters: letters, numbers or underscore.</div>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email address</label>
+                <input type="email" class="form-control" id="email" name="email" value="{{ form.email }}" required maxlength="120" autocomplete="email">
+                <div class="invalid-feedback">Enter a valid email address.</div>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password">
+                <div class="invalid-feedback">At least 8 characters.</div>
+            </div>
+            <div class="mb-4">
+                <label for="confirm_password" class="form-label">Confirm password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required data-match="password" autocomplete="new-password">
+                <div class="invalid-feedback">Passwords must match.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Create account</button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+{% endblock %}
